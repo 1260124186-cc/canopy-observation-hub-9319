@@ -1,6 +1,9 @@
 package domain
 
-import "time"
+import (
+	"strings"
+	"time"
+)
 
 type StationStatus string
 
@@ -25,3 +28,11 @@ type Station struct {
 
 func (s Station) IsActive() bool           { return s.Status == StationActive }
 func (s Station) CanAccept(count int) bool { return s.IsActive() && count > 0 && count <= s.Capacity }
+
+func CanonicalStationCode(value string) string {
+	return strings.ToLower(strings.TrimSpace(value))
+}
+
+func StationSortKey(station Station) string {
+	return CanonicalStationCode(station.Code)
+}

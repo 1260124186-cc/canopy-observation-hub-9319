@@ -16,6 +16,7 @@ func NewStationService(repo *store.StationRepository) *StationService {
 	return &StationService{repo: repo, clock: time.Now}
 }
 func (s *StationService) Register(input domain.Station) (domain.Station, error) {
+	input.Code = domain.CanonicalStationCode(input.Code)
 	if err := validate.Station(input); err != nil {
 		return domain.Station{}, err
 	}

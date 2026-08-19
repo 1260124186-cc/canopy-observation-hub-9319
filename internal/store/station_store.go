@@ -39,6 +39,13 @@ func (r *StationRepository) ListStations() []domain.Station {
 	for _, s := range r.byCode {
 		result = append(result, s)
 	}
-	sort.Slice(result, func(i, j int) bool { return result[i].Code > result[j].Code })
+	sort.Slice(result, func(i, j int) bool {
+		left := domain.StationSortKey(result[i])
+		right := domain.StationSortKey(result[j])
+		if left == right {
+			return result[i].ID < result[j].ID
+		}
+		return left < right
+	})
 	return result
 }

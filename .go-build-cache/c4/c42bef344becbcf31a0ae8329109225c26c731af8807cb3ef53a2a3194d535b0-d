@@ -1,0 +1,6 @@
+./observation.go
+./quality.go
+./query.go
+./sample.go
+./station.go
+./validate_test.go

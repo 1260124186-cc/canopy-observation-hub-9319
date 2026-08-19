@@ -7,10 +7,11 @@ import (
 )
 
 func Station(s domain.Station) error {
-	if strings.TrimSpace(s.Code) == "" {
+	code := domain.CanonicalStationCode(s.Code)
+	if code == "" {
 		return fmt.Errorf("station code is required")
 	}
-	if len(s.Code) > 32 {
+	if len(code) > 32 {
 		return fmt.Errorf("station code is too long")
 	}
 	if strings.TrimSpace(s.Name) == "" {
