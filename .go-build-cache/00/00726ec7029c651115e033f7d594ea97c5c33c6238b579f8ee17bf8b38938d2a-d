@@ -1,0 +1,8 @@
+./insight_service.go
+./note_service.go
+./observation_service.go
+./quality_service.go
+./sample_service.go
+./station_service.go
+./summary_service.go
+./species_name_normalization_test.go

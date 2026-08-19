@@ -1,4 +1,4 @@
-# canopy-observation-hub-9319 Docker 交付说明
+# canopy-observation-hub__012 Docker 交付说明
 
 ## 项目概览
 - Canopy Observation Hub 是一个面向生态调查团队的本地 HTTP 服务，用于登记观测站、记录物种观察、审核观察结果、提交样本质检信息并查看研究汇总。它不依赖外部服务，默认将数据保存在进程内存中，适合离线采样整理和自动化测试。
@@ -20,8 +20,8 @@ go run ./cmd/observatory
 ## Docker 构建
 
 ```bash
-./build_benzhi_docker.sh canopy-observation-hub-9319-benzhi linux/amd64
-docker run --rm -it canopy-observation-hub-9319-benzhi bash
+./build_benzhi_docker.sh canopy-observation-hub__012-benzhi linux/amd64
+docker run --rm -it canopy-observation-hub__012-benzhi bash
 ```
 
 ## 环境
