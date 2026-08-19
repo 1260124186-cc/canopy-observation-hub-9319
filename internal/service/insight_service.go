@@ -84,10 +84,10 @@ func (s *InsightService) Build(stationCode, fromText, toText string) (InsightRep
 	quality := metrics.BuildQualitySummary(samples)
 	acceptableSamples, reviewSamples := 0, 0
 	for _, sample := range samples {
-		if s.quality.IsAcceptable(sample) {
+		if s.quality != nil && s.quality.IsAcceptable(sample) {
 			acceptableSamples++
 		}
-		if s.quality.ReviewNeeded(sample) {
+		if s.quality != nil && s.quality.ReviewNeeded(sample) {
 			reviewSamples++
 		}
 	}
@@ -104,7 +104,7 @@ func (s *InsightService) Build(stationCode, fromText, toText string) (InsightRep
 		Species:           metrics.TopSpecies(filtered, 10),
 		Quality:           quality,
 		QualityLabel:      metrics.QualityLabel(quality),
-		OpenAlerts:        s.quality.AlertCount(stationCode),
+		OpenAlerts:        alertCount(s.quality, stationCode),
 		MeasurementsSeen:  measurementNames(samples),
 		OutOfRangeSamples: countOutOfRange(samples),
 		Timeline:          metrics.BuildDailyTimeline(filtered),
@@ -124,6 +124,13 @@ func (s *InsightService) Build(stationCode, fromText, toText string) (InsightRep
 	_ = s.CompareQuality(stationCode, metrics.QualitySummary{}, quality)
 	result.Notes = s.noteSummary(stationCode, window)
 	return result, nil
+}
+
+func alertCount(quality *QualityService, station string) int {
+	if quality == nil {
+		return 0
+	}
+	return quality.AlertCount(station)
 }
 
 func (s *InsightService) noteSummary(station string, window validate.DateWindow) NoteSummary {

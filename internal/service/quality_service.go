@@ -20,8 +20,22 @@ func (s *QualityService) Evaluate(sample domain.Sample) (domain.Sample, error) {
 	}
 	return sample.Evaluate(), nil
 }
+
 func (s *QualityService) IsAcceptable(sample domain.Sample) bool {
+	if s == nil {
+		return false
+	}
 	return sample.QualityScore() >= 0.8 && sample.Status == domain.SampleAccepted
 }
-func (s *QualityService) ReviewNeeded(sample domain.Sample) bool { return sample.QualityScore() < 0.8 }
-func (s *QualityService) AlertCount(station string) int          { return len(s.samples.Alerts(station)) }
+func (s *QualityService) ReviewNeeded(sample domain.Sample) bool {
+	if s == nil {
+		return false
+	}
+	return sample.QualityScore() < 0.8
+}
+func (s *QualityService) AlertCount(station string) int {
+	if s == nil || s.samples == nil {
+		return 0
+	}
+	return len(s.samples.Alerts(station))
+}
