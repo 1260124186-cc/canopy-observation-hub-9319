@@ -23,7 +23,7 @@ func (s *Server) createSample(w http.ResponseWriter, r *http.Request) {
 func (s *Server) getSample(w http.ResponseWriter, r *http.Request) {
 	sample, err := s.samples.Get(r.PathValue("id"))
 	if err != nil {
-		writeError(w, http.StatusNotFound, err.Error())
+		writeServiceError(w, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, sample)

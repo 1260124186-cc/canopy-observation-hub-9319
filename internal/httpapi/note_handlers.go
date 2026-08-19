@@ -42,7 +42,7 @@ func (s *Server) listNotes(w http.ResponseWriter, r *http.Request) {
 func (s *Server) publishNote(w http.ResponseWriter, r *http.Request) {
 	note, err := s.insights.PublishNote(r.PathValue("id"))
 	if err != nil {
-		writeError(w, http.StatusNotFound, err.Error())
+		writeServiceError(w, err)
 		return
 	}
 	if !note.IsPublic() {

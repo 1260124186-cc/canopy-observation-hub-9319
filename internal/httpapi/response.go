@@ -2,8 +2,8 @@ package httpapi
 
 import (
 	"example.com/canopy-observation-hub/internal/codec"
-	"fmt"
 	"net/http"
+	"strings"
 )
 
 func writeJSON(w http.ResponseWriter, status int, value any) {
@@ -26,6 +26,14 @@ func writeError(w http.ResponseWriter, status int, message string) {
 	_, _ = w.Write(append(data, '\n'))
 }
 func writeServiceError(w http.ResponseWriter, err error) {
-	writeError(w, http.StatusBadRequest, fmt.Sprint(err))
+	status := http.StatusBadRequest
+	message := err.Error()
+	if strings.Contains(message, "not found") {
+		status = http.StatusNotFound
+	}
+	if strings.Contains(message, "already reviewed") {
+		status = http.StatusConflict
+	}
+	writeError(w, status, message)
 }
 func parseBody(r *http.Request, target any) error { return codec.Decode(r.Body, target) }

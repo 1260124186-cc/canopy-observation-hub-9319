@@ -36,7 +36,7 @@ func (s *Server) reviewObservation(w http.ResponseWriter, r *http.Request) {
 		Note     string                   `json:"note"`
 	}
 	if err := parseBody(r, &input); err != nil {
-		writeError(w, http.StatusBadRequest, err.Error())
+		writeServiceError(w, err)
 		return
 	}
 	updated, err := s.observations.Review(r.PathValue("id"), input.Status, input.Reviewer, input.Note)
