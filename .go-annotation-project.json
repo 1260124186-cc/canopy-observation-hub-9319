@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "name": "canopy-observation-hub",
+  "summary": "本地生态观测记录与样本质检服务",
+  "user_roles": [
+    "调查员",
+    "复核员",
+    "研究协调员"
+  ],
+  "workflows": [
+    {
+      "id": "register-station",
+      "roles": [
+        "调查员"
+      ],
+      "entry": "POST /v1/stations",
+      "steps": [
+        "校验站点编码、坐标与容量",
+        "保存启用站点并返回资源"
+      ],
+      "success": "返回 201 和站点 JSON",
+      "failure": [
+        "编码重复",
+        "容量或坐标非法"
+      ],
+      "verification": "runtime register-station",
+      "name": "登记观测站",
+      "actor": "调查员"
+    },
+    {
+      "id": "record-observation",
+      "roles": [
+        "调查员"
+      ],
+      "entry": "POST /v1/observations",
+      "steps": [
+        "检查站点处于 active 状态",
+        "校验物种、数量和时间并保存"
+      ],
+      "success": "返回 201 和 pending 观察",
+      "failure": [
+        "站点不存在或暂停",
+        "数量不为正"
+      ],
+      "verification": "runtime record-observation",
+      "name": "记录观察",
+      "actor": "调查员"
+    },
+    {
+      "id": "review-observation",
+      "roles": [
+        "复核员"
+      ],
+      "entry": "PATCH /v1/observations/{id}/review",
+      "steps": [
+        "读取待复核观察",
+        "写入 approved 或 rejected 状态及备注"
+      ],
+      "success": "返回审核后的观察",
+      "failure": [
+        "观察不存在",
+        "状态或备注非法"
+      ],
+      "verification": "runtime review-observation",
+      "name": "复核观察",
+      "actor": "复核员"
+    },
+    {
+      "id": "quality-sample",
+      "roles": [
+        "调查员",
+        "复核员"
+      ],
+      "entry": "POST /v1/samples",
+      "steps": [
+        "校验样本完整性和保存条件",
+        "计算质量状态并生成告警"
+      ],
+      "success": "返回样本和质量状态",
+      "failure": [
+        "站点不存在",
+        "样本字段非法"
+      ],
+      "verification": "runtime quality-sample",
+      "name": "样本质检",
+      "actor": "调查员"
+    },
+    {
+      "id": "research-summary",
+      "roles": [
+        "研究协调员"
+      ],
+      "entry": "GET /v1/summary",
+      "steps": [
+        "按站点和日期筛选观察",
+        "计算记录数、物种数和待复核数"
+      ],
+      "success": "返回聚合 JSON",
+      "failure": [
+        "日期范围非法"
+      ],
+      "verification": "runtime research-summary",
+      "name": "研究汇总",
+      "actor": "研究协调员"
+    }
+  ],
+  "module_plan": [
+    {
+      "responsibility": "实体和状态规则",
+      "package": "internal/domain",
+      "workflow_ids": [
+        "register-station",
+        "record-observation",
+        "review-observation",
+        "quality-sample"
+      ]
+    },
+    {
+      "responsibility": "输入边界校验",
+      "package": "internal/validate",
+      "workflow_ids": [
+        "register-station",
+        "record-observation",
+        "quality-sample"
+      ]
+    },
+    {
+      "responsibility": "并发安全内存存储",
+      "package": "internal/store",
+      "workflow_ids": [
+        "register-station",
+        "record-observation",
+        "review-observation",
+        "quality-sample",
+        "research-summary"
+      ]
+    },
+    {
+      "responsibility": "业务编排和状态流转",
+      "package": "internal/service",
+      "workflow_ids": [
+        "register-station",
+        "record-observation",
+        "review-observation",
+        "quality-sample",
+        "research-summary"
+      ]
+    },
+    {
+      "responsibility": "HTTP 路由、鉴权头和 JSON 响应",
+      "package": "internal/httpapi",
+      "workflow_ids": [
+        "register-station",
+        "record-observation",
+        "review-observation",
+        "quality-sample",
+        "research-summary"
+      ]
+    },
+    {
+      "responsibility": "统计和摘要格式化",
+      "package": "internal/metrics",
+      "workflow_ids": [
+        "research-summary"
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "name": "StationRepository",
+      "methods": [
+        "CreateStation",
+        "ListStations",
+        "GetStation"
+      ],
+      "workflow_ids": [
+        "register-station",
+        "record-observation"
+      ]
+    },
+    {
+      "name": "ObservationRepository",
+      "methods": [
+        "CreateObservation",
+        "ListObservations",
+        "ReviewObservation"
+      ],
+      "workflow_ids": [
+        "record-observation",
+        "review-observation",
+        "research-summary"
+      ]
+    },
+    {
+      "name": "SampleRepository",
+      "methods": [
+        "CreateSample",
+        "GetSample"
+      ],
+      "workflow_ids": [
+        "quality-sample"
+      ]
+    },
+    {
+      "name": "AlertRepository",
+      "methods": [
+        "CreateAlert",
+        "ListOpenAlerts"
+      ],
+      "workflow_ids": [
+        "quality-sample"
+      ]
+    }
+  ],
+  "interface_mapping": [
+    {
+      "interface": "POST /v1/stations",
+      "workflow": "register-station"
+    },
+    {
+      "interface": "POST /v1/observations",
+      "workflow": "record-observation"
+    },
+    {
+      "interface": "PATCH /v1/observations/{id}/review",
+      "workflow": "review-observation"
+    },
+    {
+      "interface": "POST /v1/samples",
+      "workflow": "quality-sample"
+    },
+    {
+      "interface": "GET /v1/summary",
+      "workflow": "research-summary"
+    }
+  ],
+  "entities": [
+    {
+      "name": "Station",
+      "description": "观测站及其启用状态"
+    },
+    {
+      "name": "Observation",
+      "description": "物种观察记录及审核状态"
+    },
+    {
+      "name": "Sample",
+      "description": "采样样本及质量状态"
+    },
+    {
+      "name": "Alert",
+      "description": "待处理质量告警"
+    }
+  ]
+}

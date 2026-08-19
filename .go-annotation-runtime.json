@@ -1,0 +1,60 @@
+{
+  "shape": "backend",
+  "service": {
+    "command": "go run ./cmd/observatory",
+    "startup_timeout_seconds": 20,
+    "health": {
+      "url": "http://127.0.0.1:18080/healthz",
+      "method": "GET",
+      "status": 200,
+      "contains": "ok"
+    },
+    "api": {
+      "url": "http://127.0.0.1:18080/v1/stations",
+      "method": "GET",
+      "status": 200,
+      "contains": "stations"
+    }
+  },
+  "workflow_checks": [
+    {
+      "workflow_id": "register-station",
+      "url": "http://127.0.0.1:18080/v1/stations",
+      "method": "POST",
+      "status": 201,
+      "body": "{\"code\":\"runtime-01\",\"name\":\"Runtime Field\",\"region\":\"north\",\"latitude\":35.1,\"longitude\":139.2,\"elevation_m\":120,\"capacity\":12}",
+      "contains": "runtime-01"
+    },
+    {
+      "workflow_id": "record-observation",
+      "url": "http://127.0.0.1:18080/v1/observations",
+      "method": "POST",
+      "status": 201,
+      "body": "{\"station_code\":\"runtime-01\",\"species\":\"Acer palmatum\",\"count\":3,\"observed_at\":\"2026-08-19T09:00:00Z\",\"observer\":\"runtime\"}",
+      "contains": "pending"
+    },
+    {
+      "workflow_id": "review-observation",
+      "url": "http://127.0.0.1:18080/v1/observations/observation-1/review",
+      "method": "PATCH",
+      "status": 200,
+      "body": "{\"status\":\"approved\",\"reviewer\":\"runtime\",\"note\":\"checked\"}",
+      "contains": "approved"
+    },
+    {
+      "workflow_id": "quality-sample",
+      "url": "http://127.0.0.1:18080/v1/samples",
+      "method": "POST",
+      "status": 201,
+      "body": "{\"station_code\":\"runtime-01\",\"label\":\"runtime-sample\",\"collected_at\":\"2026-08-19T09:05:00Z\",\"temperature_c\":4.0,\"integrity_score\":0.95}",
+      "contains": "accepted"
+    },
+    {
+      "workflow_id": "research-summary",
+      "url": "http://127.0.0.1:18080/v1/summary?station_code=runtime-01&from=2026-08-19&to=2026-08-20",
+      "method": "GET",
+      "status": 200,
+      "contains": "observation_count"
+    }
+  ]
+}
