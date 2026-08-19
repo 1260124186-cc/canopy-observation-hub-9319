@@ -39,6 +39,9 @@ func (r *ObservationRepository) Replace(o domain.Observation) error {
 	if current.ID != o.ID {
 		return fmt.Errorf("observation identity changed")
 	}
+	if current.Status != domain.ObservationPending {
+		return fmt.Errorf("observation %q is already reviewed", o.ID)
+	}
 	if o.Status == domain.ObservationApproved && o.ReviewedBy == "" {
 		return fmt.Errorf("approved observation needs reviewer")
 	}
@@ -52,7 +55,7 @@ func (r *ObservationRepository) Review(id string, update func(domain.Observation
 	if !ok {
 		return domain.Observation{}, fmt.Errorf("observation %q not found", id)
 	}
-	if !current.CanReview() {
+	if current.ReviewStatus() != "pending" {
 		return domain.Observation{}, fmt.Errorf("observation %q is already reviewed", id)
 	}
 	updated, err := update(current)
