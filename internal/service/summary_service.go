@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	"example.com/canopy-observation-hub/internal/domain"
 	"example.com/canopy-observation-hub/internal/metrics"
 	"example.com/canopy-observation-hub/internal/store"
@@ -18,6 +19,10 @@ func NewSummaryService(stations *store.StationRepository, observations *store.Ob
 	return &SummaryService{stations: stations, observations: observations}
 }
 func (s *SummaryService) Build(stationCode string, from, to time.Time) (metrics.Summary, error) {
+	return s.BuildContext(context.Background(), stationCode, from, to)
+}
+func (s *SummaryService) BuildContext(ctx context.Context, stationCode string, from, to time.Time) (metrics.Summary, error) {
+	_ = ctx
 	if stationCode != "" {
 		if _, ok := s.stations.GetStation(stationCode); !ok {
 			return metrics.Summary{}, fmt.Errorf("station %q not found", stationCode)

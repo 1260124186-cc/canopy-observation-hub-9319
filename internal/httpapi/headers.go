@@ -28,3 +28,4 @@ func RequireRequestID(r *http.Request) string {
 	}
 	return value
 }
+func RequestCanceled(r *http.Request) bool { return r.Context().Err() != nil }

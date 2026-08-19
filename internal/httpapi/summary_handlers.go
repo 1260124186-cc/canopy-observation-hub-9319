@@ -13,7 +13,7 @@ func (s *Server) summaryReport(w http.ResponseWriter, r *http.Request) {
 	}
 	from, to := window.From, window.To
 
-	summary, err := s.summary.Build(r.URL.Query().Get("station_code"), from, to)
+	summary, err := s.summary.BuildContext(r.Context(), r.URL.Query().Get("station_code"), from, to)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return

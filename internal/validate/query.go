@@ -1,10 +1,13 @@
 package validate
 
 import (
+	"context"
 	"fmt"
 	"strings"
 	"time"
 )
+
+func ContextError(ctx context.Context) error { return ctx.Err() }
 
 type DateWindow struct {
 	From time.Time
