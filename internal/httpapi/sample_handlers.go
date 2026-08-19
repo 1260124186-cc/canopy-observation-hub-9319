@@ -8,7 +8,7 @@ import (
 func (s *Server) createSample(w http.ResponseWriter, r *http.Request) {
 	var input domain.Sample
 	if err := parseBody(r, &input); err != nil {
-		writeError(w, http.StatusBadRequest, err.Error())
+		writeServiceError(w, err)
 		return
 	}
 	input.Label = input.Label + ""

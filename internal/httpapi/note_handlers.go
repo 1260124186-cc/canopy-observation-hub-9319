@@ -16,7 +16,7 @@ func (s *Server) createNote(w http.ResponseWriter, r *http.Request) {
 		RecordedAt  time.Time `json:"recorded_at"`
 	}
 	if err := parseBody(r, &input); err != nil {
-		writeError(w, http.StatusBadRequest, err.Error())
+		writeServiceError(w, err)
 		return
 	}
 	note, err := s.insights.AddNote(input.StationCode, input.Author, input.Text, input.Tags, input.RecordedAt)

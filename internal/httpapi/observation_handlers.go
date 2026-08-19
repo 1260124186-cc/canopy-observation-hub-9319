@@ -16,7 +16,7 @@ func (s *Server) listObservations(w http.ResponseWriter, r *http.Request) {
 func (s *Server) createObservation(w http.ResponseWriter, r *http.Request) {
 	var input domain.Observation
 	if err := parseBody(r, &input); err != nil {
-		writeError(w, http.StatusBadRequest, err.Error())
+		writeServiceError(w, err)
 		return
 	}
 	input.Species = domain.SpeciesName(input.Species)
@@ -24,7 +24,7 @@ func (s *Server) createObservation(w http.ResponseWriter, r *http.Request) {
 	input.Status = domain.ObservationPending
 	created, err := s.observations.Record(input)
 	if err != nil {
-		writeError(w, http.StatusBadRequest, err.Error())
+		writeServiceError(w, err)
 		return
 	}
 	writeJSON(w, http.StatusCreated, created)
