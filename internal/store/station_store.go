@@ -3,6 +3,7 @@ package store
 import (
 	"example.com/canopy-observation-hub/internal/domain"
 	"fmt"
+	"sort"
 	"sync"
 )
 
@@ -38,5 +39,6 @@ func (r *StationRepository) ListStations() []domain.Station {
 	for _, s := range r.byCode {
 		result = append(result, s)
 	}
+	sort.Slice(result, func(i, j int) bool { return result[i].Code > result[j].Code })
 	return result
 }
