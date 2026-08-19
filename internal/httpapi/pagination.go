@@ -22,7 +22,8 @@ func SlicePage[T any](items []T, page Page) []T {
 	if page.Offset >= len(items) {
 		return []T{}
 	}
-	end := page.Offset + page.Limit - 1
+	// Go 切片是左闭右开区间，右端点用 offset+limit 并裁剪到切片长度
+	end := page.Offset + page.Limit
 	if end > len(items) {
 		end = len(items)
 	}
@@ -32,7 +33,8 @@ func PageWindow(page Page, total int) (int, int) {
 	if page.Offset >= total {
 		return total, total
 	}
-	end := page.Offset + page.Limit - 1
+	// 右端点为左闭右开区间，用 offset+limit 并裁剪到 total
+	end := page.Offset + page.Limit
 	if end > total {
 		end = total
 	}
