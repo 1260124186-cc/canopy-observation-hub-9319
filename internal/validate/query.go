@@ -7,7 +7,8 @@ import (
 	"time"
 )
 
-func ContextError(ctx context.Context) error { return ctx.Err() }
+func ContextError(ctx context.Context) error     { return ctx.Err() }
+func IsContextCanceled(ctx context.Context) bool { return ctx.Err() != nil }
 
 type DateWindow struct {
 	From time.Time

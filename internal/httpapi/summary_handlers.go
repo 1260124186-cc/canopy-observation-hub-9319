@@ -6,6 +6,10 @@ import (
 )
 
 func (s *Server) summaryReport(w http.ResponseWriter, r *http.Request) {
+	if HasCanceledContext(r) {
+		writeError(w, http.StatusRequestTimeout, "context canceled")
+		return
+	}
 	window, err := validate.ParseDateWindow(r.URL.Query().Get("from"), r.URL.Query().Get("to"))
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())

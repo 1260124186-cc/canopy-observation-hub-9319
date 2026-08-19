@@ -22,7 +22,9 @@ func (s *SummaryService) Build(stationCode string, from, to time.Time) (metrics.
 	return s.BuildContext(context.Background(), stationCode, from, to)
 }
 func (s *SummaryService) BuildContext(ctx context.Context, stationCode string, from, to time.Time) (metrics.Summary, error) {
-	_ = ctx
+	if err := ctx.Err(); err != nil {
+		return metrics.Summary{}, err
+	}
 	if stationCode != "" {
 		if _, ok := s.stations.GetStation(stationCode); !ok {
 			return metrics.Summary{}, fmt.Errorf("station %q not found", stationCode)
@@ -31,6 +33,9 @@ func (s *SummaryService) BuildContext(ctx context.Context, stationCode string, f
 	observations := s.observations.ListObservations(stationCode)
 	filtered := make([]domain.Observation, 0, len(observations))
 	for _, o := range observations {
+		if err := ctx.Err(); err != nil {
+			return metrics.Summary{}, err
+		}
 		if !validate.IsWithin(o.ObservedAt, validate.DateWindow{From: from, To: to}) {
 			continue
 		}
