@@ -82,17 +82,6 @@ func (s *InsightService) Build(stationCode, fromText, toText string) (InsightRep
 	}
 	samples := s.samples.ListSamples(stationCode)
 	quality := metrics.BuildQualitySummary(samples)
-	acceptableSamples, reviewSamples := 0, 0
-	for _, sample := range samples {
-		if s.quality.IsAcceptable(sample) {
-			acceptableSamples++
-		}
-		if s.quality.ReviewNeeded(sample) {
-			reviewSamples++
-		}
-	}
-	_ = acceptableSamples
-	_ = reviewSamples
 	result := InsightReport{
 		StationCode:       stationCode,
 		Window:            window,
@@ -104,7 +93,7 @@ func (s *InsightService) Build(stationCode, fromText, toText string) (InsightRep
 		Species:           metrics.TopSpecies(filtered, 10),
 		Quality:           quality,
 		QualityLabel:      metrics.QualityLabel(quality),
-		OpenAlerts:        s.quality.AlertCount(stationCode),
+		OpenAlerts:        s.openAlerts(stationCode),
 		MeasurementsSeen:  measurementNames(samples),
 		OutOfRangeSamples: countOutOfRange(samples),
 		Timeline:          metrics.BuildDailyTimeline(filtered),
@@ -124,6 +113,14 @@ func (s *InsightService) Build(stationCode, fromText, toText string) (InsightRep
 	_ = s.CompareQuality(stationCode, metrics.QualitySummary{}, quality)
 	result.Notes = s.noteSummary(stationCode, window)
 	return result, nil
+}
+
+// openAlerts 返回站点的待处理告警数；质量评估模块缺席时按空结果处理。
+func (s *InsightService) openAlerts(stationCode string) int {
+	if s.quality == nil {
+		return 0
+	}
+	return s.quality.AlertCount(stationCode)
 }
 
 func (s *InsightService) noteSummary(station string, window validate.DateWindow) NoteSummary {
