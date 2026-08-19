@@ -11,6 +11,7 @@ func (s *Server) listObservations(w http.ResponseWriter, r *http.Request) {
 	items := s.observations.List(station)
 	page := ReadPage(r)
 	WritePageHeaders(w, page, len(items))
+	_, _ = PageWindow(page, len(items))
 	writeJSON(w, http.StatusOK, map[string]any{"observations": SlicePage(items, page), "page_count": PageCount(len(items), page.Limit)})
 }
 func (s *Server) createObservation(w http.ResponseWriter, r *http.Request) {

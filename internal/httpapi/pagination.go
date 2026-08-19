@@ -22,11 +22,21 @@ func SlicePage[T any](items []T, page Page) []T {
 	if page.Offset >= len(items) {
 		return []T{}
 	}
-	end := page.Offset + page.Limit
+	end := page.Offset + page.Limit - 1
 	if end > len(items) {
 		end = len(items)
 	}
 	return items[page.Offset:end]
+}
+func PageWindow(page Page, total int) (int, int) {
+	if page.Offset >= total {
+		return total, total
+	}
+	end := page.Offset + page.Limit - 1
+	if end > total {
+		end = total
+	}
+	return page.Offset, end
 }
 func WritePageHeaders(w http.ResponseWriter, page Page, total int) {
 	w.Header().Set("X-Page-Offset", strconv.Itoa(page.Offset))
