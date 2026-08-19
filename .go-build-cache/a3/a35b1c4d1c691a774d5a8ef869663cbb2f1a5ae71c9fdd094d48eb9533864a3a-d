@@ -1,0 +1,8 @@
+./insight_service.go
+./note_service.go
+./observation_service.go
+./quality_service.go
+./sample_service.go
+./station_service.go
+./summary_service.go
+./paused_station_sample_test.go
