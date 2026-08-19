@@ -25,8 +25,12 @@ func (s *SampleService) Register(input domain.Sample) (domain.Sample, error) {
 	if err := validate.Measurements(input.Measurements); err != nil {
 		return domain.Sample{}, err
 	}
-	if _, ok := s.stations.GetStation(input.StationCode); !ok {
+	station, ok := s.stations.GetStation(input.StationCode)
+	if !ok {
 		return domain.Sample{}, fmt.Errorf("station %q not found", input.StationCode)
+	}
+	if !station.IsActive() {
+		return domain.Sample{}, fmt.Errorf("station %q is paused", input.StationCode)
 	}
 	input.CreatedAt = s.clock()
 	input = input.Evaluate()
