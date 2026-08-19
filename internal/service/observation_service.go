@@ -5,6 +5,7 @@ import (
 	"example.com/canopy-observation-hub/internal/store"
 	"example.com/canopy-observation-hub/internal/validate"
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -18,6 +19,8 @@ func NewObservationService(stations *store.StationRepository, observations *stor
 	return &ObservationService{stations: stations, observations: observations, clock: time.Now}
 }
 func (s *ObservationService) Record(input domain.Observation) (domain.Observation, error) {
+	input.Species = domain.SpeciesName(input.Species)
+	input.Observer = strings.TrimSpace(input.Observer)
 	if err := validate.Observation(input); err != nil {
 		return domain.Observation{}, err
 	}

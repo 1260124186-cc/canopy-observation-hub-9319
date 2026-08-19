@@ -3,7 +3,6 @@ package httpapi
 import (
 	"example.com/canopy-observation-hub/internal/domain"
 	"net/http"
-	"strings"
 )
 
 func (s *Server) listObservations(w http.ResponseWriter, r *http.Request) {
@@ -19,8 +18,6 @@ func (s *Server) createObservation(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	input.Species = domain.SpeciesName(input.Species)
-	input.Observer = strings.TrimSpace(input.Observer)
 	input.Status = domain.ObservationPending
 	created, err := s.observations.Record(input)
 	if err != nil {
