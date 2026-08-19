@@ -8,10 +8,12 @@ import (
 
 func (s *Server) listStations(w http.ResponseWriter, r *http.Request) {
 	items := s.stations.List()
+	total := len(items)
 	page := ReadPage(r)
-	WritePageHeaders(w, page, len(items))
-	_, _ = PageWindow(page, len(items))
-	writeJSON(w, http.StatusOK, map[string]any{"stations": SlicePage(items, page), "page_count": PageCount(len(items), page.Limit)})
+	WritePageHeaders(w, page, total)
+	start, end := PageWindow(page, total)
+	items = items[start:end]
+	writeJSON(w, http.StatusOK, map[string]any{"stations": items, "page_count": PageCount(total, page.Limit)})
 }
 func (s *Server) createStation(w http.ResponseWriter, r *http.Request) {
 	var input domain.Station

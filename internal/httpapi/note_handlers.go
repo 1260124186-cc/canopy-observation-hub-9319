@@ -34,10 +34,12 @@ func (s *Server) listNotes(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	notes := s.insights.ListNotes(r.URL.Query().Get("station_code"), window.From, window.To)
+	total := len(notes)
 	page := ReadPage(r)
-	WritePageHeaders(w, page, len(notes))
-	_, _ = PageWindow(page, len(notes))
-	writeJSON(w, http.StatusOK, map[string]any{"notes": SlicePage(notes, page), "page_count": PageCount(len(notes), page.Limit)})
+	WritePageHeaders(w, page, total)
+	start, end := PageWindow(page, total)
+	notes = notes[start:end]
+	writeJSON(w, http.StatusOK, map[string]any{"notes": notes, "page_count": PageCount(total, page.Limit)})
 }
 
 func (s *Server) publishNote(w http.ResponseWriter, r *http.Request) {
