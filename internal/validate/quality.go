@@ -6,7 +6,7 @@ import (
 )
 
 func Measurement(m domain.Measurement) error {
-	if m.Name == "" {
+	if domain.NormalizeMeasurementName(m.Name) == "" {
 		return fmt.Errorf("measurement name is required")
 	}
 	if m.Unit == "" {
@@ -24,15 +24,17 @@ func Measurements(items []domain.Measurement) error {
 	if len(items) > 32 {
 		return fmt.Errorf("too many measurements")
 	}
+	// 用归一化后的名称识别重复项，使 "pH" 与 " ph " 视为同一指标。
 	names := map[string]bool{}
 	for _, item := range items {
 		if err := Measurement(item); err != nil {
 			return err
 		}
-		if names[item.Name] {
-			return fmt.Errorf("duplicate measurement %q", item.Name)
+		normal := domain.NormalizeMeasurementName(item.Name)
+		if names[normal] {
+			return fmt.Errorf("duplicate measurement %q", normal)
 		}
-		names[item.Name] = true
+		names[normal] = true
 	}
 	return nil
 }

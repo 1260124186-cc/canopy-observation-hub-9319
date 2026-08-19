@@ -25,6 +25,10 @@ func (s *SampleService) Register(input domain.Sample) (domain.Sample, error) {
 	if err := validate.Measurements(input.Measurements); err != nil {
 		return domain.Sample{}, err
 	}
+	// 保存前统一测量名称，避免 "pH" 与 " ph " 在洞察报告中重复展示。
+	for i := range input.Measurements {
+		input.Measurements[i].Name = domain.NormalizeMeasurementName(input.Measurements[i].Name)
+	}
 	if _, ok := s.stations.GetStation(input.StationCode); !ok {
 		return domain.Sample{}, fmt.Errorf("station %q not found", input.StationCode)
 	}

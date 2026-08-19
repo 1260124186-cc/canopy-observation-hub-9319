@@ -1,6 +1,15 @@
 package domain
 
-import "math"
+import (
+	"math"
+	"strings"
+)
+
+// NormalizeMeasurementName 统一测量名称格式：去除首尾空白并转为小写，
+// 消除 "pH" 与 " ph " 这类书写差异，使重复项识别与保存后的名称保持一致。
+func NormalizeMeasurementName(name string) string {
+	return strings.ToLower(strings.TrimSpace(name))
+}
 
 type Measurement struct {
 	Name  string  `json:"name"`
