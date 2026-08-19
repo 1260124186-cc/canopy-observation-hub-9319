@@ -45,3 +45,13 @@ func (s Sample) Evaluate() Sample {
 	}
 	return s
 }
+
+func (s Sample) IsCollectedWithin(from, to time.Time) bool {
+	if !from.IsZero() && s.CollectedAt.Before(from) {
+		return false
+	}
+	if !to.IsZero() && !s.CollectedAt.Before(to) {
+		return false
+	}
+	return true
+}

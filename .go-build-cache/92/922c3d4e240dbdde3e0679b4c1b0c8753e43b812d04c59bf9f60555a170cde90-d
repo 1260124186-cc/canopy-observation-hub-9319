@@ -1,0 +1,6 @@
+./breakdown.go
+./format.go
+./quality.go
+./summary.go
+./trend.go
+./summary_test.go

@@ -4,6 +4,7 @@ import (
 	"example.com/canopy-observation-hub/internal/domain"
 	"sort"
 	"sync"
+	"time"
 )
 
 type SampleRepository struct {
@@ -44,6 +45,17 @@ func (r *SampleRepository) ListSamples(station string) []domain.Sample {
 		}
 		return result[i].CollectedAt.Before(result[j].CollectedAt)
 	})
+	return result
+}
+
+func (r *SampleRepository) ListSamplesInWindow(station string, from, to time.Time) []domain.Sample {
+	items := r.ListSamples(station)
+	result := make([]domain.Sample, 0, len(items))
+	for _, sample := range items {
+		if sample.IsCollectedWithin(from, to) {
+			result = append(result, sample)
+		}
+	}
 	return result
 }
 

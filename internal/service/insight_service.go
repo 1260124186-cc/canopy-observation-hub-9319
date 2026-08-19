@@ -80,7 +80,7 @@ func (s *InsightService) Build(stationCode, fromText, toText string) (InsightRep
 			filtered = append(filtered, observation)
 		}
 	}
-	samples := s.samples.ListSamples(stationCode)
+	samples := s.samples.ListSamplesInWindow(stationCode, window.From, window.To)
 	quality := metrics.BuildQualitySummary(samples)
 	acceptableSamples, reviewSamples := 0, 0
 	for _, sample := range samples {

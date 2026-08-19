@@ -46,3 +46,7 @@ func (s *SampleService) Get(id string) (domain.Sample, error) {
 func (s *SampleService) Alerts(station string) []domain.Alert {
 	return s.alerts.ListOpenAlerts(station)
 }
+
+func (s *SampleService) ListInWindow(station string, from, to time.Time) []domain.Sample {
+	return s.samples.ListSamplesInWindow(station, from, to)
+}
