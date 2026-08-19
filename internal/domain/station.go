@@ -25,3 +25,4 @@ type Station struct {
 
 func (s Station) IsActive() bool           { return s.Status == StationActive }
 func (s Station) CanAccept(count int) bool { return s.IsActive() && count > 0 && count <= s.Capacity }
+func (s Station) CanCollectSamples() bool  { return s.IsActive() }

@@ -36,3 +36,10 @@ func StationStatus(status domain.StationStatus) error {
 	}
 	return nil
 }
+
+func StationCanCollectSamples(station domain.Station) error {
+	if !station.CanCollectSamples() {
+		return fmt.Errorf("station %q is paused", station.Code)
+	}
+	return nil
+}

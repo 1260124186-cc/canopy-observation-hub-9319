@@ -31,6 +31,10 @@ func (r *StationRepository) GetStation(code string) (domain.Station, bool) {
 	s, ok := r.byCode[code]
 	return s, ok
 }
+func (r *StationRepository) CanCollectSamples(code string) bool {
+	station, ok := r.GetStation(code)
+	return ok && station.CanCollectSamples()
+}
 func (r *StationRepository) ListStations() []domain.Station {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
