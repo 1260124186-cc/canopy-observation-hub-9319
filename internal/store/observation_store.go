@@ -45,6 +45,23 @@ func (r *ObservationRepository) Replace(o domain.Observation) error {
 	r.items[o.ID] = o
 	return nil
 }
+func (r *ObservationRepository) Review(id string, update func(domain.Observation) (domain.Observation, error)) (domain.Observation, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	current, ok := r.items[id]
+	if !ok {
+		return domain.Observation{}, fmt.Errorf("observation %q not found", id)
+	}
+	if !current.CanReview() {
+		return domain.Observation{}, fmt.Errorf("observation %q is already reviewed", id)
+	}
+	updated, err := update(current)
+	if err != nil {
+		return domain.Observation{}, err
+	}
+	r.items[id] = updated
+	return updated, nil
+}
 func (r *ObservationRepository) ListObservations(station string) []domain.Observation {
 	r.mu.RLock()
 	defer r.mu.RUnlock()

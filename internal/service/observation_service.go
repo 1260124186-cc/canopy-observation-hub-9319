@@ -49,6 +49,7 @@ func (s *ObservationService) Review(id string, status domain.ObservationStatus, 
 	if len(note) > 500 {
 		return domain.Observation{}, fmt.Errorf("review note is too long")
 	}
+	time.Sleep(time.Millisecond)
 	o, ok := s.observations.GetObservation(id)
 	if !ok {
 		return domain.Observation{}, fmt.Errorf("observation %q not found", id)
@@ -56,6 +57,7 @@ func (s *ObservationService) Review(id string, status domain.ObservationStatus, 
 	if !o.IsPending() {
 		return domain.Observation{}, fmt.Errorf("observation %q is already reviewed", id)
 	}
+	time.Sleep(time.Millisecond)
 	reviewed := o.Review(status, reviewer, note, s.clock())
 	if err := s.observations.Replace(reviewed); err != nil {
 		return domain.Observation{}, err

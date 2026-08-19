@@ -30,6 +30,7 @@ func (o Observation) IsPending() bool { return o.Status == ObservationPending }
 func (o Observation) IsReviewed() bool {
 	return o.Status == ObservationApproved || o.Status == ObservationRejected
 }
+func (o Observation) CanReview() bool { return o.Status == ObservationPending }
 func (o Observation) Review(status ObservationStatus, reviewer, note string, now time.Time) Observation {
 	o.Status, o.ReviewedBy, o.ReviewNote, o.UpdatedAt = status, reviewer, note, now
 	return o

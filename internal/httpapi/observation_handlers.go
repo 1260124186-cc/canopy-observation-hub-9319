@@ -39,7 +39,7 @@ func (s *Server) reviewObservation(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	updated, err := s.observations.Review(r.PathValue("id"), input.Status, input.Reviewer, input.Note)
+	updated, err := s.observations.Review(r.PathValue("id"), input.Status, strings.TrimSpace(input.Reviewer), input.Note)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
