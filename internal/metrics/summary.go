@@ -21,7 +21,7 @@ func NewSummary(station string, from, to time.Time, observations []domain.Observ
 	names := map[string]bool{}
 	total, pending := 0, 0
 	for _, o := range observations {
-		names[o.Species] = true
+		names[domain.SpeciesName(o.Species)] = true
 		total += o.Count
 		if !o.IsReviewed() {
 			pending++

@@ -11,7 +11,7 @@ func Observation(o domain.Observation) error {
 	if strings.TrimSpace(o.StationCode) == "" {
 		return fmt.Errorf("station code is required")
 	}
-	if strings.TrimSpace(o.Species) == "" {
+	if domain.SpeciesName(o.Species) == "" {
 		return fmt.Errorf("species is required")
 	}
 	if len(o.Species) > 160 {

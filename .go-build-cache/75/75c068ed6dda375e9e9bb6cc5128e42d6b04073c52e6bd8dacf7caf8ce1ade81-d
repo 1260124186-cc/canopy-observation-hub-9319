@@ -1,0 +1,8 @@
+./alert.go
+./field_note.go
+./measurement.go
+./observation.go
+./region.go
+./sample.go
+./station.go
+./domain_test.go

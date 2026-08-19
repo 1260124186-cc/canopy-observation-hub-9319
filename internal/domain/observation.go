@@ -1,8 +1,11 @@
 package domain
 
-import "time"
+import (
+	"strings"
+	"time"
+)
 
-func SpeciesName(name string) string { return name }
+func SpeciesName(name string) string { return strings.ToLower(strings.TrimSpace(name)) }
 
 type ObservationStatus string
 
