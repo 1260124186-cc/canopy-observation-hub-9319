@@ -3,6 +3,7 @@ package service
 import (
 	"example.com/canopy-observation-hub/internal/domain"
 	"example.com/canopy-observation-hub/internal/store"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -34,12 +35,24 @@ func TestConcurrentReviewOnlyOneTransition(t *testing.T) {
 	wg.Wait()
 	close(results)
 	successes := 0
+	conflicts := 0
 	for reviewErr := range results {
 		if reviewErr == nil {
 			successes++
+		} else if strings.Contains(reviewErr.Error(), "already reviewed") {
+			// 后到的审核员必须拿到明确的"已审核"提示，而不是被静默覆盖
+			conflicts++
 		}
 	}
 	if successes != 1 {
 		t.Fatalf("expected one successful review, got %d", successes)
+	}
+	if conflicts != 1 {
+		t.Fatalf("expected one already-reviewed conflict, got %d", conflicts)
+	}
+	// 最终记录保留先到审核人的信息，未被后到者覆盖
+	final, _ := service.Get(o.ID)
+	if !final.IsReviewed() || final.ReviewedBy == "" {
+		t.Fatalf("final observation not reviewed correctly: %+v", final)
 	}
 }

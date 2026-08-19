@@ -49,20 +49,14 @@ func (s *ObservationService) Review(id string, status domain.ObservationStatus, 
 	if len(note) > 500 {
 		return domain.Observation{}, fmt.Errorf("review note is too long")
 	}
-	time.Sleep(time.Millisecond)
-	o, ok := s.observations.GetObservation(id)
-	if !ok {
-		return domain.Observation{}, fmt.Errorf("observation %q not found", id)
-	}
-	if !o.IsPending() {
-		return domain.Observation{}, fmt.Errorf("observation %q is already reviewed", id)
-	}
-	time.Sleep(time.Millisecond)
-	reviewed := o.Review(status, reviewer, note, s.clock())
-	if err := s.observations.Replace(reviewed); err != nil {
-		return domain.Observation{}, err
-	}
-	return reviewed, nil
+	now := s.clock()
+	// 在存储层临界区内完成"检查 pending + 写入"，避免并发审核互相覆盖
+	return s.observations.Review(id, func(current domain.Observation) (domain.Observation, error) {
+		if !current.IsPending() {
+			return domain.Observation{}, fmt.Errorf("observation %q is already reviewed", id)
+		}
+		return current.Review(status, reviewer, note, now), nil
+	})
 }
 func (s *ObservationService) List(station string) []domain.Observation {
 	return s.observations.ListObservations(station)
