@@ -148,7 +148,7 @@ func (s *InsightService) noteSummary(station string, window validate.DateWindow)
 func measurementNames(samples []domain.Sample) []string {
 	seen := make([]domain.Measurement, 0)
 	for _, sample := range samples {
-		seen = append(seen, sample.Measurements...)
+		seen = append(seen, domain.NormalizeMeasurements(sample.Measurements)...)
 	}
 	names := domain.MeasurementNames(seen)
 	sort.Strings(names)

@@ -1,6 +1,9 @@
 package domain
 
-import "math"
+import (
+	"math"
+	"strings"
+)
 
 type Measurement struct {
 	Name  string  `json:"name"`
@@ -41,9 +44,22 @@ func ClampMeasurement(m Measurement) Measurement {
 func MeasurementNames(items []Measurement) []string {
 	result := make([]string, 0, len(items))
 	for _, item := range items {
-		if item.Name != "" {
-			result = append(result, item.Name)
+		if name := CanonicalMeasurementName(item.Name); name != "" {
+			result = append(result, name)
 		}
+	}
+	return result
+}
+
+func CanonicalMeasurementName(value string) string {
+	return strings.ToLower(strings.TrimSpace(value))
+}
+
+func NormalizeMeasurements(items []Measurement) []Measurement {
+	result := make([]Measurement, len(items))
+	for index, item := range items {
+		item.Name = CanonicalMeasurementName(item.Name)
+		result[index] = item
 	}
 	return result
 }

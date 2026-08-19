@@ -3,10 +3,11 @@ package validate
 import (
 	"example.com/canopy-observation-hub/internal/domain"
 	"fmt"
+	"strings"
 )
 
 func Measurement(m domain.Measurement) error {
-	if m.Name == "" {
+	if strings.TrimSpace(m.Name) == "" {
 		return fmt.Errorf("measurement name is required")
 	}
 	if m.Unit == "" {
@@ -29,10 +30,11 @@ func Measurements(items []domain.Measurement) error {
 		if err := Measurement(item); err != nil {
 			return err
 		}
-		if names[item.Name] {
-			return fmt.Errorf("duplicate measurement %q", item.Name)
+		name := domain.CanonicalMeasurementName(item.Name)
+		if names[name] {
+			return fmt.Errorf("duplicate measurement %q", name)
 		}
-		names[item.Name] = true
+		names[name] = true
 	}
 	return nil
 }

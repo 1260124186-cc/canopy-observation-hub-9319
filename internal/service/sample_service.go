@@ -19,6 +19,7 @@ func NewSampleService(stations *store.StationRepository, samples *store.SampleRe
 	return &SampleService{stations: stations, samples: samples, alerts: alerts, clock: time.Now}
 }
 func (s *SampleService) Register(input domain.Sample) (domain.Sample, error) {
+	input.Measurements = domain.NormalizeMeasurements(input.Measurements)
 	if err := validate.Sample(input); err != nil {
 		return domain.Sample{}, err
 	}
